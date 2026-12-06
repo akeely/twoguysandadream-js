@@ -1,11 +1,9 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import 'font-awesome/css/font-awesome.css';
 import './index.css';
 
 import { Provider } from 'react-redux';
-import { BrowserRouter, Route, Switch } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 import App from './App';
 import Auction from './pages/Auction';
@@ -24,12 +22,13 @@ const root = createRoot(container);
 root.render(
   <Provider store={store}>
     <BrowserRouter>
-      <Switch>
-        <Route exact path="/" component={App} />
-        <Route path="/league/:leagueId/auction" component={Auction} />
-        <Route path="/league/:leagueId/availableplayers" component={AddPlayer} />
-        <Route path="/league/:leagueId/results" component={DraftResults} />
-      </Switch>
+      <Routes>
+        <Route path="/" element={<App />} />
+        <Route path="/league/:leagueId/auction" element={<Auction />} />
+        <Route path="/league/:leagueId/availableplayers" element={<AddPlayer />} />
+        <Route path="/league/:leagueId/results" element={<DraftResults />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </BrowserRouter>
   </Provider>
 );

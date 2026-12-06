@@ -1,6 +1,7 @@
 import React from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import { useParams } from 'react-router-dom';
 
 import NavBar from '../components/NavBar';
 import SimpleTable from '../components/SimpleTable';
@@ -59,27 +60,36 @@ class DraftResults extends React.Component {
     ];
 
     return (
-      <div>
-        <NavBar
-          leagueId={this.props.leagueId}
-          numAdds={this.props.activeTeam.statistics.adds}
-        />
-        <div className="container pageBlock">
-          <div className="row">
-            <div className="col-xs-12">
-              <div className="panel-body">
-                <SimpleTable
-                  columns={columns}
-                  rows={playersWon}
-                  rowKey="id"
-                  noDataText="Loading..."
-                  defaultPageSize={10}
-                  pageSizeOptions={[10, 25, 50, 100]}
-                />
-              </div>
+      <div className="app-shell">
+        <NavBar leagueId={this.props.leagueId} numAdds={this.props.activeTeam.statistics.adds} />
+        <main className="container page-main">
+          <div className="page-hero">
+            <div>
+              <p className="eyebrow">League {this.props.leagueId}</p>
+              <h1 className="page-title">Draft Results</h1>
+              <p className="page-subtitle">Review players won, owners, and final prices.</p>
             </div>
           </div>
-        </div>
+
+          <section className="panel">
+            <div className="panel-header">
+              <div>
+                <h2 className="panel-title">Players Won</h2>
+                <p className="panel-subtitle">Sortable results across the league.</p>
+              </div>
+            </div>
+            <div className="panel-body">
+              <SimpleTable
+                columns={columns}
+                rows={playersWon}
+                rowKey="id"
+                noDataText="Loading..."
+                defaultPageSize={10}
+                pageSizeOptions={[10, 25, 50, 100]}
+              />
+            </div>
+          </section>
+        </main>
       </div>
     );
   }
@@ -87,7 +97,7 @@ class DraftResults extends React.Component {
 
 function mapStateToProps(state, ownProps) {
   return {
-    leagueId: ownProps.match.params.leagueId,
+    leagueId: ownProps.leagueId,
     ...state.root.draftResults,
     activeTeam: state.root.activeTeam.activeTeam,
   };
@@ -99,4 +109,9 @@ function mapDispatchToProps(dispatch) {
   };
 }
 
-export default connect(mapStateToProps, mapDispatchToProps)(DraftResults);
+const ConnectedDraftResults = connect(mapStateToProps, mapDispatchToProps)(DraftResults);
+
+export default function DraftResultsPage() {
+  const { leagueId } = useParams();
+  return <ConnectedDraftResults leagueId={leagueId} />;
+}

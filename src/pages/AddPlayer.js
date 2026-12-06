@@ -1,6 +1,7 @@
 import React from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import { useParams } from 'react-router-dom';
 
 import NavBar from '../components/NavBar';
 import SimpleTable from '../components/SimpleTable';
@@ -44,50 +45,60 @@ class AddPlayer extends React.Component {
       { key: 'formattedPositions', label: 'Positions', filter: 'text', filterPlaceholder: 'Filter positions', sortable: true, render: (row) => row.formattedPositions },
       {
         key: 'add',
-        label: '',
+        label: 'Action',
         align: 'center',
-        width: 60,
+        width: 90,
         render: (row) => (
-          <i
-            className="fa fa-plus-circle fa-lg"
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
             onClick={() => addFunc(row.id, row.name)}
-            style={{ cursor: 'pointer', color: '#337ab7', textAlign: 'center' }}
             title={`Add ${row.name}`}
-            role="button"
             aria-label={`Add ${row.name}`}
-          />
+          >
+            + Add
+          </button>
         ),
       },
     ];
 
     return (
-      <div>
-        <NavBar
-          leagueId={this.props.leagueId}
-          numAdds={this.props.activeTeam.statistics.adds}
-        />
-        <div className="container pageBlock">
-          <div className="row">
-            <div className="col-xs-12">
-              <div className="panel-body">
-                {hasNotifications && (
-                  <div>
-                    {added}
-                    {failed}
-                  </div>
-                )}
-                <SimpleTable
-                  columns={columns}
-                  rows={availablePlayers}
-                  rowKey="id"
-                  noDataText="Loading..."
-                  defaultPageSize={10}
-                  pageSizeOptions={[10, 25, 50, 100]}
-                />
-              </div>
+      <div className="app-shell">
+        <NavBar leagueId={this.props.leagueId} numAdds={this.props.activeTeam.statistics.adds} />
+        <main className="container page-main">
+          <div className="page-hero">
+            <div>
+              <p className="eyebrow">League {this.props.leagueId}</p>
+              <h1 className="page-title">Add Players</h1>
+              <p className="page-subtitle">Search the available player pool and add players to the auction.</p>
             </div>
           </div>
-        </div>
+
+          <section className="panel">
+            <div className="panel-header">
+              <div>
+                <h2 className="panel-title">Available Players</h2>
+                <p className="panel-subtitle">Filter by name, team, or position.</p>
+              </div>
+            </div>
+            <div className="panel-body">
+              {hasNotifications && (
+                <div className="alerts-stack">
+                  {added}
+                  {failed}
+                </div>
+              )}
+              <SimpleTable
+                columns={columns}
+                rows={availablePlayers}
+                rowKey="id"
+                noDataText="Loading..."
+                defaultPageSize={10}
+                pageSizeOptions={[10, 25, 50, 100]}
+              />
+            </div>
+          </section>
+        </main>
       </div>
     );
   }
@@ -95,7 +106,7 @@ class AddPlayer extends React.Component {
 
 function mapStateToProps(state, ownProps) {
   return {
-    leagueId: ownProps.match.params.leagueId,
+    leagueId: ownProps.leagueId,
     ...state.root.availablePlayers,
     activeTeam: state.root.activeTeam.activeTeam,
   };
@@ -107,4 +118,9 @@ function mapDispatchToProps(dispatch) {
   };
 }
 
-export default connect(mapStateToProps, mapDispatchToProps)(AddPlayer);
+const ConnectedAddPlayer = connect(mapStateToProps, mapDispatchToProps)(AddPlayer);
+
+export default function AddPlayerPage() {
+  const { leagueId } = useParams();
+  return <ConnectedAddPlayer leagueId={leagueId} />;
+}

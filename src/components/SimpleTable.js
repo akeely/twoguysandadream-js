@@ -84,43 +84,41 @@ export default function SimpleTable({
 
   const renderSortIndicator = (col) => {
     if (!col.sortable) return null;
-    if (sortKey !== col.key) return <span className="text-muted" style={{ marginLeft: 4 }}>↕</span>;
-    return <span style={{ marginLeft: 4 }}>{sortDir === 'asc' ? '▲' : '▼'}</span>;
+    if (sortKey !== col.key) return <span className="sort-indicator muted">↕</span>;
+    return <span className="sort-indicator">{sortDir === 'asc' ? '▲' : '▼'}</span>;
   };
 
   const startRow = sortedRows.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const endRow = Math.min(sortedRows.length, currentPage * pageSize);
 
   return (
-    <div>
-      <div className="table-responsive">
-        <table className="table table-striped table-hover table-condensed" style={{ marginBottom: 10 }}>
+    <div className="table-shell">
+      <div className="table-wrap">
+        <table className="data-table">
           <thead>
             <tr>
               {columns.map((col) => (
                 <th
                   key={col.key || col.label}
-                  style={{
-                    cursor: col.sortable ? 'pointer' : 'default',
-                    textAlign: col.align || 'left',
-                    width: col.width,
-                    whiteSpace: 'nowrap',
-                  }}
+                  style={{ textAlign: col.align || 'left', width: col.width }}
+                  className={col.sortable ? 'is-sortable' : ''}
                   onClick={() => onSort(col)}
                 >
-                  {col.label}
-                  {renderSortIndicator(col)}
+                  <span className="th-label">
+                    {col.label}
+                    {renderSortIndicator(col)}
+                  </span>
                 </th>
               ))}
             </tr>
             {columns.some((c) => c.filter) && (
-              <tr>
+              <tr className="filter-row">
                 {columns.map((col) => (
-                  <th key={`${col.key || col.label}-filter`} style={{ paddingTop: 4 }}>
+                  <th key={`${col.key || col.label}-filter`}>
                     {col.filter === 'text' ? (
                       <input
                         type="text"
-                        className="form-control input-sm"
+                        className="input input-sm"
                         placeholder={col.filterPlaceholder || `Filter ${col.label}`}
                         value={filters[col.key] || ''}
                         onChange={(e) => setFilters((prev) => ({ ...prev, [col.key]: e.target.value }))}
@@ -134,7 +132,7 @@ export default function SimpleTable({
           <tbody>
             {pageRows.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="text-muted text-center" style={{ padding: '20px 8px' }}>
+                <td colSpan={columns.length} className="empty-cell">
                   {noDataText}
                 </td>
               </tr>
@@ -144,7 +142,7 @@ export default function SimpleTable({
                 return (
                   <tr key={key}>
                     {columns.map((col) => (
-                      <td key={col.key || col.label} style={{ textAlign: col.align || 'left', verticalAlign: 'middle' }}>
+                      <td key={col.key || col.label} style={{ textAlign: col.align || 'left' }}>
                         {col.render ? col.render(row) : defaultGetValue(row, col)}
                       </td>
                     ))}
@@ -156,42 +154,27 @@ export default function SimpleTable({
         </table>
       </div>
 
-      <div className="row" style={{ marginTop: 5 }}>
-        <div className="col-sm-6 col-xs-12">
-          <div className="text-muted small" style={{ marginTop: 6 }}>
-            Showing {startRow}-{endRow} of {sortedRows.length}
-          </div>
+      <div className="table-footer">
+        <div className="muted small-text">
+          Showing {startRow}-{endRow} of {sortedRows.length}
         </div>
-        <div className="col-sm-6 col-xs-12 text-right">
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-            <label className="small text-muted" style={{ margin: 0, fontWeight: 'normal' }}>
-              Rows{' '}
-              <select
-                className="input-sm"
-                value={pageSize}
-                onChange={(e) => setPageSize(Number(e.target.value))}
-                style={{ display: 'inline-block', width: 'auto' }}
-              >
-                {pageSizeOptions.map((n) => (
-                  <option key={n} value={n}>{n}</option>
-                ))}
-              </select>
-            </label>
-            <ul className="pagination pagination-sm" style={{ margin: 0 }}>
-              <li className={currentPage <= 1 ? 'disabled' : ''}>
-                <a href="#" onClick={(e) => { e.preventDefault(); if (currentPage > 1) setPage(currentPage - 1); }} aria-label="Previous">
-                  <span aria-hidden="true">&laquo;</span>
-                </a>
-              </li>
-              <li className="disabled">
-                <span>{currentPage} / {totalPages}</span>
-              </li>
-              <li className={currentPage >= totalPages ? 'disabled' : ''}>
-                <a href="#" onClick={(e) => { e.preventDefault(); if (currentPage < totalPages) setPage(currentPage + 1); }} aria-label="Next">
-                  <span aria-hidden="true">&raquo;</span>
-                </a>
-              </li>
-            </ul>
+        <div className="table-controls">
+          <label className="small-text muted page-size-label">
+            Rows
+            <select className="input input-sm input-inline" value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))}>
+              {pageSizeOptions.map((n) => (
+                <option key={n} value={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+          <div className="pager">
+            <button className="btn btn-ghost btn-sm" disabled={currentPage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+              Prev
+            </button>
+            <span className="pager-status">{currentPage} / {totalPages}</span>
+            <button className="btn btn-ghost btn-sm" disabled={currentPage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>
+              Next
+            </button>
           </div>
         </div>
       </div>

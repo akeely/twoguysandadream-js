@@ -8,7 +8,8 @@ Frontend for Two Guys and a Dream.
 - Vite
 - Redux 4 + React Redux 8
 - React Router 5 (client-side routing)
-- Bootstrap 3 / react-bootstrap-table (existing UI components retained)
+- Bootstrap 3 / React-Bootstrap 0.32 (existing UI shell retained)
+- Lightweight in-app table component (replaced `react-bootstrap-table`)
 
 ## Local development
 
@@ -42,6 +43,6 @@ Build output is written to `build/` (kept for existing deploy flow compatibility
 
 ## Notes
 
-- This pass removes deprecated routing glue (`react-router-redux` / old history integration) and upgrades to React 18 + Router 5.
-- UI libraries (`react-bootstrap`, `react-bootstrap-table`, Bootstrap 3) were intentionally kept to minimize visible/behavioral regressions.
-- `npm install` may still report some deprecation warnings from older UI/transitive dependencies.
+- Routing/state stack was modernized (React 18, Router 5, Redux 4/React-Redux 8).
+- `react-bootstrap-table` was replaced with a small local table component to support filtering/sorting/pagination on the Add Player and Draft Results pages with less legacy dependency surface.
+- `npm install` may still show some deprecation warnings from older UI/transitive dependencies, but the app no longer depends on the deprecated router glue or `react-bootstrap-table`.

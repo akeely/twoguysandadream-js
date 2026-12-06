@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_SERVER } from '../config';
 
 export const REQUEST_LEAGUE = 'REQUEST_LEAGUE';
 export const RECEIVE_LEAGUE = 'RECEIVE_LEAGUE';
@@ -29,7 +30,7 @@ export function getLeague(leagueId) {
     return (dispatch) => {
         dispatch(requestLeague());
 
-        axios.get(`${process.env.REACT_APP_SERVER}:8080/api/league/${leagueId}/`)
+        axios.get(`${API_SERVER}:8080/api/league/${leagueId}/`)
             .then((response)  => dispatch(receiveLeague(response)))
             .catch((response) => dispatch(errorLeague(response)));
     };
@@ -42,7 +43,7 @@ export function updateDraftStatus(leagueId, status) {
         const token = document.querySelector("meta[name='_csrf']").getAttribute('content');
         const header = document.querySelector("meta[name='_csrf_header']").getAttribute('content');
 
-        axios.put(`${process.env.REACT_APP_SERVER}:8080/api/league/${leagueId}/draftstatus`, {status},
+        axios.put(`${API_SERVER}:8080/api/league/${leagueId}/draftstatus`, {status},
             {headers: {[header]: token}});
     }
 }

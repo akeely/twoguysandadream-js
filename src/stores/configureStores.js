@@ -4,7 +4,7 @@ import {
     applyMiddleware
 } from 'redux';
 import thunk from 'redux-thunk';
-import { routerReducer, routerMiddleware } from 'react-router-redux'
+import { routerReducer, routerMiddleware } from 'react-router-redux';
 
 import rootReducer from '../reducers';
 
@@ -17,8 +17,8 @@ export default function configureStores(history, initialState) {
             root: rootReducer,
             router: routerReducer
         }),
-        applyMiddleware(thunk, middleware),
-        initialState
+        initialState,
+        applyMiddleware(thunk, middleware)
     );
 
     return store;

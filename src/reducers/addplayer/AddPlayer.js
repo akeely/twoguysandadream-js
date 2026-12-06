@@ -27,25 +27,24 @@ export default function addPlayer(state = initialState, action) {
                 availablePlayers: action.availablePlayers
             };
         case ACCEPT_ADD:
-
-            state.addedPlayers.push(action.playerName);
             return {
                 ...state,
-                availablePlayers: removePlayer(state.availablePlayers, action.playerId)
+                availablePlayers: removePlayer(state.availablePlayers, action.playerId),
+                addedPlayers: [...state.addedPlayers, action.playerName]
             };
         case FAILED_ADD:
-
-            state.failedAdds.push(action.playerName);
-            return state;
+            return {
+                ...state,
+                failedAdds: [...state.failedAdds, action.playerName]
+            };
 
         case CLEAR_ALERTS:
-            state.addedPlayers = [];
-            state.failedAdds = [];
-
-            return state;
+            return {
+                ...state,
+                addedPlayers: [],
+                failedAdds: []
+            };
         default:
             return state;
     }
 }
-
-

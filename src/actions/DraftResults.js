@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_SERVER } from '../config';
 
 export const REQUEST_WON = 'REQUEST_WON';
 export const RECEIVE_WON = 'RECEIVE_WON';
@@ -33,7 +34,7 @@ export function getPlayersWon(leagueId) {
     return (dispatch) => {
         dispatch(requestPlayersWon());
 
-        axios.get(`${process.env.REACT_APP_SERVER}:8080/api/league/${leagueId}`)
+        axios.get(`${API_SERVER}:8080/api/league/${leagueId}`)
             .then((response)  => dispatch(receivePlayersWon(response)))
             .catch((response) => dispatch(errorPlayersWon(response)));
     };

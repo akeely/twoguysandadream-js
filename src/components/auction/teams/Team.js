@@ -8,7 +8,8 @@ export default class Team extends React.Component {
         this.updateTeam = this.updateTeam.bind(this);
     }
 
-    updateTeam() {
+    updateTeam(e) {
+        e.preventDefault();
         this.props.updateTeam(this.props.team.id);
     }
 

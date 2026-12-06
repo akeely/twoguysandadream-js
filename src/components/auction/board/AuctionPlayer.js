@@ -1,10 +1,14 @@
 import React from 'react';
-import * as moment from 'moment';
-import 'moment-duration-format';
 
 import BidColumn from './BidColumn';
+import { State } from '../../../reducers/auction/Auction';
 
-import {State} from '../../../reducers/auction/Auction';
+function formatDuration(seconds) {
+    const total = Math.max(0, Math.floor(Number(seconds) || 0));
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+}
 
 export default class AuctionPlayer extends React.Component {
 
@@ -18,7 +22,7 @@ export default class AuctionPlayer extends React.Component {
             return 'EXPIRED';
         }
 
-        return moment.duration(time, 'seconds').format('m:ss', {trim: false});
+        return formatDuration(time);
     }
 
     render() {

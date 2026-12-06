@@ -4,9 +4,11 @@ Frontend for Two Guys and a Dream.
 
 ## Stack (modernized)
 
-- React 16 (existing app code preserved)
-- Vite (replaces `react-scripts`)
-- Redux + react-router v4 (existing behavior preserved)
+- React 18
+- Vite
+- Redux 4 + React Redux 8
+- React Router 5 (client-side routing)
+- Bootstrap 3 / react-bootstrap-table (existing UI components retained)
 
 ## Local development
 
@@ -40,5 +42,6 @@ Build output is written to `build/` (kept for existing deploy flow compatibility
 
 ## Notes
 
-- This modernization updates the toolchain/build system while keeping runtime behavior and routes the same.
-- The project currently contains no Node runtime in this environment snapshot, so dependency install/build was not executed here.
+- This pass removes deprecated routing glue (`react-router-redux` / old history integration) and upgrades to React 18 + Router 5.
+- UI libraries (`react-bootstrap`, `react-bootstrap-table`, Bootstrap 3) were intentionally kept to minimize visible/behavioral regressions.
+- `npm install` may still report some deprecation warnings from older UI/transitive dependencies.

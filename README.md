@@ -45,3 +45,9 @@ Build output is written to `build/` (kept for existing deploy flow compatibility
 
 - This pass intentionally makes larger UI/UX changes (new layout/styling/nav) while preserving core app behavior and routes.
 - Legacy table dependency and Bootstrap UI stack were removed in favor of simpler local components/CSS.
+
+## API base URL config
+
+- Preferred: `VITE_API_BASE_URL` (or `REACT_APP_API_BASE_URL`) e.g. `http://localhost:8080`
+- Legacy supported: `REACT_APP_SERVER` / `VITE_API_SERVER` host-only values (e.g. `http://localhost`); `:8080` is appended automatically
+- Vite dev proxy: `/api` -> `VITE_DEV_API_TARGET` (default `http://localhost:8080`)

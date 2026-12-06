@@ -1,6 +1,5 @@
 import React from 'react';
-import axios from 'axios';
-import { API_SERVER } from '../../config';
+import { leagueApi } from '../../api';
 
 import Rosters from './teams/Rosters';
 import Teams from './teams/Teams';
@@ -38,10 +37,9 @@ export default class TeamSummary extends React.Component {
   }
 
   loadTeams() {
-    const leagueId = this.state.leagueId;
-    axios.get(`${API_SERVER}:8080/api/league/${leagueId}/team/`).then((response) =>
+    leagueApi.getTeams(this.state.leagueId).then((response) =>
       this.setState((prev) => ({
-        teams: response.data.sort(this.compareTeams),
+        teams: [...response.data].sort(this.compareTeams),
         currentTeam: prev.currentTeam || this.props.activeTeam || response.data[0]?.id || null,
       }))
     );

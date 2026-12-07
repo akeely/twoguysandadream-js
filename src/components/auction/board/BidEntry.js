@@ -1,55 +1,35 @@
-import React from 'react';
+import React, { useState } from 'react';
 
-export default class BidEntry extends React.Component {
-  constructor(props) {
-    super(props);
-    this.bid = this.bid.bind(this);
-  }
+export default function BidEntry({ bid, bidFunction, leagueId }) {
+  const [amount, setAmount] = useState('');
+  const currentBid = Number(bid.amount) || 0;
+  const minBid = currentBid < 10 ? currentBid + 0.5 : currentBid + 1;
+  const stepAmount = currentBid < 10 ? 0.5 : 1;
+  const playerId = bid.player.id;
 
-  minBid(currentBid) {
-    if (currentBid < 10) return currentBid + 0.5;
-    return currentBid + 1;
-  }
-
-  stepAmount(currentBid) {
-    if (currentBid < 10) return 0.5;
-    return 1;
-  }
-
-  bidId(playerId) {
-    return `${playerId}.bid.amount`;
-  }
-
-  bid() {
-    const playerId = this.props.bid.player.id;
-    const amount = document.getElementById(this.bidId(playerId)).value;
-    this.props.bidFunction(this.props.leagueId, playerId, amount);
-  }
-
-  handleKeyPress = (e) => {
-    if (e.key === 'Enter') this.bid();
+  const submitBid = () => {
+    const value = amount === '' ? minBid : Number(amount);
+    if (Number.isNaN(value)) return;
+    bidFunction(leagueId, playerId, value);
+    setAmount('');
   };
 
-  render() {
-    const currentBid = this.props.bid.amount;
-    const playerId = this.props.bid.player.id;
-
-    return (
-      <div className="bid-entry">
-        <input
-          aria-label="Bid"
-          className="input"
-          id={this.bidId(playerId)}
-          min={this.minBid(currentBid)}
-          step={this.stepAmount(currentBid)}
-          type="number"
-          placeholder={String(this.minBid(currentBid))}
-          onKeyPress={this.handleKeyPress}
-        />
-        <button aria-label="Bid" className="btn btn-primary btn-sm" onClick={this.bid} type="button">
-          Bid
-        </button>
-      </div>
-    );
-  }
+  return (
+    <div className="bid-entry">
+      <input
+        aria-label="Bid"
+        className="input"
+        min={minBid}
+        step={stepAmount}
+        type="number"
+        placeholder={String(minBid)}
+        value={amount}
+        onChange={(e) => setAmount(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter') submitBid(); }}
+      />
+      <button aria-label="Bid" className="btn btn-primary btn-sm" onClick={submitBid} type="button">
+        Bid
+      </button>
+    </div>
+  );
 }

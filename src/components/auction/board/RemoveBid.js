@@ -1,11 +1,9 @@
 import React from 'react';
 
-export default class RemoveBid extends React.Component {
-  render() {
-    return (
-      <button type="button" className="btn btn-ghost btn-sm" onClick={this.props.removeFunction} title="Remove expired bid">
-        Remove
-      </button>
-    );
-  }
+export default function RemoveBid({ bid, removeFunction }) {
+  return (
+    <button type="button" className="btn btn-secondary btn-sm" onClick={() => removeFunction(bid.player.id)} aria-label="Remove expired bid">
+      Remove
+    </button>
+  );
 }

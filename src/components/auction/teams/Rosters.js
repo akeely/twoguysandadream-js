@@ -1,11 +1,19 @@
 import React from 'react';
 import Roster from './Roster';
 
-export default class Rosters extends React.Component {
-  render() {
-    const teams = this.props.teams.filter((team) => team.id === this.props.currentTeam);
-    const rosters = teams.map((team) => <Roster key={'roster.' + team.id} team={team} />);
+export default function Rosters({ teams = [], currentTeam }) {
+  const team = teams.find((t) => t.id === currentTeam);
 
-    return <div className="roster-stack">{rosters.length ? rosters : <div className="empty-panel">Select a team to view roster.</div>}</div>;
-  }
+  return (
+    <div className="panel-subsection roster-panel">
+      <div className="panel-subsection-header roster-header">
+        <div>
+          <h3 className="panel-subsection-title">Roster</h3>
+          <p className="muted small-text">{team ? `Players won by ${team.name}` : 'Select a team to view players.'}</p>
+        </div>
+        {team && <span className="chip">${Number(team.budget || 0).toFixed(2)} left</span>}
+      </div>
+      {team ? <Roster roster={team.roster} /> : <div className="empty-state small-empty">No team selected.</div>}
+    </div>
+  );
 }

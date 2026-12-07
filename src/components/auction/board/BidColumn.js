@@ -3,7 +3,7 @@ import React from 'react';
 import BidEntry  from './BidEntry';
 import RemoveBid from './RemoveBid';
 
-import {State} from '../../../reducers/auction/Auction';
+import { BidState as State } from '../../../utils/auctionBoard';
 
 export default class BidColumn extends React.Component {
     render() {

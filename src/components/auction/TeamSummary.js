@@ -1,64 +1,21 @@
-import React from 'react';
-import { leagueApi } from '../../api';
-
+import React, { useEffect, useMemo, useState } from 'react';
+import { useTeams } from '../../hooks/useLeagueData';
 import Rosters from './teams/Rosters';
 import Teams from './teams/Teams';
 
-let intervalId = null;
+export default function TeamSummary({ leagueId, activeTeamId }) {
+  const { data: teams = [] } = useTeams(leagueId, { refetchInterval: 2000 });
+  const sortedTeams = useMemo(() => [...teams].sort((a, b) => a.name.localeCompare(b.name)), [teams]);
+  const [currentTeam, setCurrentTeam] = useState(activeTeamId || null);
 
-export default class TeamSummary extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = { teams: [], currentTeam: this.props.activeTeam, leagueId: this.props.leagueId };
-    this.loadTeams = this.loadTeams.bind(this);
-    this.updateCurrentTeam = this.updateCurrentTeam.bind(this);
-  }
+  useEffect(() => {
+    if (!currentTeam && (activeTeamId || sortedTeams[0]?.id)) setCurrentTeam(activeTeamId || sortedTeams[0].id);
+  }, [activeTeamId, currentTeam, sortedTeams]);
 
-  componentDidMount() {
-    this.loadTeams();
-    intervalId = setInterval(this.loadTeams, this.props.pollInterval);
-  }
-
-  componentDidUpdate(prevProps) {
-    if (prevProps.activeTeam !== this.props.activeTeam && this.props.activeTeam && !this.state.currentTeam) {
-      this.setState({ currentTeam: this.props.activeTeam });
-    }
-  }
-
-  componentWillUnmount() {
-    if (intervalId) {
-      clearInterval(intervalId);
-      intervalId = null;
-    }
-  }
-
-  compareTeams(a, b) {
-    return a.name.localeCompare(b.name);
-  }
-
-  loadTeams() {
-    leagueApi.getTeams(this.state.leagueId).then((response) =>
-      this.setState((prev) => ({
-        teams: [...response.data].sort(this.compareTeams),
-        currentTeam: prev.currentTeam || this.props.activeTeam || response.data[0]?.id || null,
-      }))
-    );
-  }
-
-  updateCurrentTeam(newTeam) {
-    this.setState({ currentTeam: newTeam });
-  }
-
-  render() {
-    return (
-      <div className="team-summary-grid">
-        <div>
-          <Teams currentTeam={this.state.currentTeam} teams={this.state.teams} updateTeam={this.updateCurrentTeam} />
-        </div>
-        <div>
-          <Rosters currentTeam={this.state.currentTeam} teams={this.state.teams} />
-        </div>
-      </div>
-    );
-  }
+  return (
+    <div className="team-summary-grid">
+      <div><Teams currentTeam={currentTeam} teams={sortedTeams} updateTeam={setCurrentTeam} /></div>
+      <div><Rosters currentTeam={currentTeam} teams={sortedTeams} /></div>
+    </div>
+  );
 }

@@ -1,7 +1,7 @@
 import React from 'react';
 
 import BidColumn from './BidColumn';
-import { State } from '../../../reducers/auction/Auction';
+import { BidState as State } from '../../../utils/auctionBoard';
 
 function formatDuration(seconds) {
   const total = Math.max(0, Math.floor(Number(seconds) || 0));

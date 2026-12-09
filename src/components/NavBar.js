@@ -1,11 +1,13 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 
-import { useOwner } from '../hooks/useLeagueData';
+import { useMyTeam, useOwner } from '../hooks/useLeagueData';
 
 export default function NavBar({ leagueId, numAdds = 0 }) {
   const { data: owner } = useOwner();
+  const { data: activeTeam } = useMyTeam(leagueId, { enabled: !!leagueId });
   const isAdmin = !!owner?.admin;
+  const isCommissioner = !!activeTeam?.commissioner;
 
   return (
     <header className="app-header">
@@ -33,6 +35,11 @@ export default function NavBar({ leagueId, numAdds = 0 }) {
               <NavLink to={`/league/${leagueId}/results`} className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}>
                 Draft Results
               </NavLink>
+              {isCommissioner && (
+                <NavLink to={`/league/${leagueId}/commissioner`} className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}>
+                  Commissioner Tools
+                </NavLink>
+              )}
             </>
           )}
           {isAdmin && (

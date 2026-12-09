@@ -8,6 +8,7 @@ import App from './App';
 import AdminTools from './pages/AdminTools';
 import Auction from './pages/Auction';
 import AddPlayer from './pages/AddPlayer';
+import CommissionerTools from './pages/CommissionerTools';
 import DraftResults from './pages/DraftResults';
 import { queryClient } from './queryClient';
 
@@ -22,6 +23,7 @@ root.render(
         <Route path="/admin" element={<AdminTools />} />
         <Route path="/league/:leagueId/auction" element={<Auction />} />
         <Route path="/league/:leagueId/availableplayers" element={<AddPlayer />} />
+        <Route path="/league/:leagueId/commissioner" element={<CommissionerTools />} />
         <Route path="/league/:leagueId/results" element={<DraftResults />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

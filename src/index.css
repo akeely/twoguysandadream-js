@@ -478,6 +478,11 @@ code {
   height: 18px;
   accent-color: var(--brand);
 }
+.adds-input {
+  width: 84px;
+  margin-left: auto;
+  text-align: right;
+}
 
 /* Alerts / empty states */
 .alerts-stack { display: grid; gap: 8px; margin-bottom: 12px; }

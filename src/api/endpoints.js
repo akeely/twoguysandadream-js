@@ -12,6 +12,13 @@ export const leagueApi = {
   updateDraftStatus: (leagueId, status) => apiClient.put(`/api/league/${leagueId}/draftstatus`, { status }, withCsrf()),
 };
 
+export const commissionerApi = {
+  getState: (leagueId) => apiClient.get(`/api/league/${leagueId}/commissioner`),
+  updateStatus: (leagueId, status) => apiClient.put(`/api/league/${leagueId}/commissioner/status`, { status }, withCsrf()),
+  updateSettings: (leagueId, settings) => apiClient.put(`/api/league/${leagueId}/commissioner/settings`, settings, withCsrf()),
+  updateTeamAdds: (leagueId, teamId, adds) => apiClient.put(`/api/league/${leagueId}/commissioner/teams/${teamId}/adds`, { adds }, withCsrf()),
+};
+
 export const ownerApi = {
   getMe: () => apiClient.get('/api/owner/me'),
 };

@@ -15,3 +15,8 @@ export const leagueApi = {
 export const ownerApi = {
   getMe: () => apiClient.get('/api/owner/me'),
 };
+
+export const adminApi = {
+  getUsers: () => apiClient.get('/api/admin/user'),
+  createLeague: (league) => apiClient.post('/api/admin/league', league, withCsrf()),
+};

@@ -13,12 +13,30 @@ Frontend for Two Guys and a Dream.
 
 ## Local development
 
-1. Install dependencies:
-   - `npm install` (or `yarn install`)
-2. Start dev server:
-   - `npm run dev`
+The backend repository includes a `docker-compose.yml` with MySQL and a mock OAuth provider (WireMock), so you can
+validate changes end-to-end without deploying or configuring Google credentials.
 
-The app runs on `http://localhost:3000` by default.
+1. From the backend repository, start the containers and the backend:
+
+   ```sh
+   docker compose up -d --wait
+   mvn spring-boot:run -Dspring-boot.run.profiles=local
+   ```
+
+2. In this repository, install dependencies and start the dev server:
+
+   ```sh
+   npm install
+   npm run dev
+   ```
+
+3. Open <http://localhost:3000/local/login> and choose a demo user. Sign in as `admin@example.com` to see the
+   **Admin Tools** link and the `/admin` page; choose a regular user to confirm they are hidden.
+
+The app runs on `http://localhost:3000` by default. The dev server proxies `/api`, `/local`, `/oauth2`,
+`/login/oauth2`, and `/logout` to the backend at `http://localhost:8080` (override with `VITE_DEV_API_TARGET`). This
+keeps API calls, the session cookie, and OAuth redirects on `localhost:3000`, matching the production same-origin
+setup. See the backend README for the seeded demo users and how to mark another user as an administrator.
 
 ## Environment
 
@@ -50,7 +68,9 @@ Build output is written to `build/` (kept for existing deploy flow compatibility
 
 - Preferred: `VITE_API_BASE_URL` (or `REACT_APP_API_BASE_URL`) e.g. `http://localhost:8080`
 - Legacy supported: `REACT_APP_SERVER` / `VITE_API_SERVER` host-only values (e.g. `http://localhost`); `:8080` is appended automatically
-- Vite dev proxy: `/api` -> `VITE_DEV_API_TARGET` (default `http://localhost:8080`)
+- Vite dev proxy: `/api`, `/local`, `/oauth2`, `/login/oauth2`, and `/logout` -> `VITE_DEV_API_TARGET` (default
+  `http://localhost:8080`)
+- `.env.development` sets `VITE_API_BASE_URL=/`, so `npm run dev` calls the backend through the proxy (same-origin)
 
 ## API port behavior
 

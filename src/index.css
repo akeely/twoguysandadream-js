@@ -143,6 +143,120 @@ code {
   font-weight: 600;
 }
 .ghost-link:hover { background: #eef3ec; color: var(--text); }
+
+/* League picker */
+.league-picker { position: relative; }
+.league-picker-trigger {
+  appearance: none;
+  font: inherit;
+  cursor: pointer;
+  gap: 8px;
+  max-width: 280px;
+}
+.league-picker-trigger:hover { background: #eef4ef; border-color: #c9d9c9; }
+.league-picker-trigger:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(31, 106, 69, 0.1);
+}
+.league-picker-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+  display: inline-block;
+  vertical-align: bottom;
+}
+.league-picker-caret { font-size: 0.7rem; color: #5f7368; line-height: 1; }
+.league-picker-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(320px, calc(100vw - 32px));
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(22, 45, 35, 0.14);
+  padding: 8px;
+  z-index: 40;
+}
+.league-picker-heading {
+  margin: 4px 8px 8px;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.league-picker-list { display: grid; gap: 2px; }
+.league-picker-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: #234135;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.league-picker-item:hover { background: #f3f8f4; color: var(--brand-dark); }
+.league-picker-item.current { background: #edf6f1; }
+.league-picker-item-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.league-picker-current {
+  flex: 0 0 auto;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--brand);
+  background: #e6f2ea;
+  border: 1px solid #cfe3d6;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.league-picker-empty {
+  padding: 12px 10px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.league-picker-footer {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #e5ece2;
+}
+.league-picker-all {
+  display: block;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--brand);
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.league-picker-all:hover { background: #f3f8f4; }
+
+/* My leagues page */
+.league-list { display: grid; gap: 8px; }
+.league-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 14px;
+  border: 1px solid #dbe7d8;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fbfdfb 0%, #f6faf5 100%);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 120ms ease, background-color 120ms ease, transform 80ms ease;
+}
+.league-list-item:hover {
+  border-color: #bfd4c5;
+  background: #f3f8f3;
+  transform: translateY(-1px);
+}
+.league-list-name { font-weight: 700; color: #1c372b; }
+.league-list-meta { color: var(--muted); font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+.league-list-footer { margin-top: 10px; display: flex; justify-content: flex-end; }
 .badge {
   min-width: 20px;
   height: 20px;

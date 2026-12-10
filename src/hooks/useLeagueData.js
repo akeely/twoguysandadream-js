@@ -7,6 +7,7 @@ export const queryKeys = {
   teams: (leagueId) => ['teams', leagueId],
   myTeam: (leagueId) => ['my-team', leagueId],
   owner: () => ['owner', 'me'],
+  myLeagues: () => ['owner', 'me', 'leagues'],
   availablePlayers: (leagueId) => ['available-players', leagueId],
   draftResults: (leagueId) => ['draft-results', leagueId],
   commissioner: (leagueId) => ['commissioner', leagueId],
@@ -36,6 +37,9 @@ export function useMyTeam(leagueId, options = {}) {
 }
 export function useOwner(options = {}) {
   return useQuery({ queryKey: queryKeys.owner(), queryFn: async () => (await ownerApi.getMe()).data, ...options });
+}
+export function useMyLeagues(options = {}) {
+  return useQuery({ queryKey: queryKeys.myLeagues(), queryFn: async () => (await ownerApi.getMyLeagues()).data, ...options });
 }
 export function useAvailablePlayers(leagueId, options = {}) {
   return useQuery({ queryKey: queryKeys.availablePlayers(leagueId), queryFn: async () => (await leagueApi.getAvailablePlayers(leagueId)).data, enabled: !!leagueId, ...options });

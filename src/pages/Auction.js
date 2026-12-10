@@ -3,10 +3,9 @@ import { useParams } from 'react-router-dom';
 
 import AuctionBoard from '../components/auction/AuctionBoard';
 import TeamSummary from '../components/auction/TeamSummary';
-import CommissionerTools from '../components/auction/CommissionerTools';
 import NavBar from '../components/NavBar';
-import { mergeAuctionBoard } from '../utils/auctionBoard';
-import { useAuctionBoard, useBidMutation, useDraftStatusMutation, useLeague, useMyTeam, useOwner } from '../hooks/useLeagueData';
+import { isAuctionBid, mergeAuctionBoard } from '../utils/auctionBoard';
+import { useAuctionBoard, useBidMutation, useLeague, useMyTeam, useOwner } from '../hooks/useLeagueData';
 
 export default function AuctionPage() {
   const { leagueId } = useParams();
@@ -16,18 +15,22 @@ export default function AuctionPage() {
   useOwner();
 
   const bidMutation = useBidMutation(leagueId);
-  const draftStatusMutation = useDraftStatusMutation(leagueId);
   const [boardState, setBoardState] = useState({ seen: false, players: [], removedIds: [] });
 
   useEffect(() => {
     setBoardState((prev) => {
       const merged = mergeAuctionBoard(prev.seen ? prev.players : [], auctionPlayersRaw || []);
-      const filtered = merged.filter((p) => !prev.removedIds.includes(p.player.id));
+      const filtered = merged.filter((p) => isAuctionBid(p) && !prev.removedIds.includes(p.player.id));
       return { ...prev, seen: true, players: filtered };
     });
   }, [auctionPlayersRaw]);
 
-  const auctionPlayers = useMemo(() => (boardState.players || []).filter((p) => !boardState.removedIds.includes(p.player.id)), [boardState]);
+  const auctionPlayers = useMemo(
+    () => (boardState.players || []).filter(
+      (p) => isAuctionBid(p) && !boardState.removedIds.includes(p.player.id),
+    ),
+    [boardState],
+  );
 
   return (
     <div className="app-shell">
@@ -45,12 +48,6 @@ export default function AuctionPage() {
             </span>
           </div>
         </div>
-
-        <CommissionerTools
-          isCommissioner={!!activeTeam?.commissioner}
-          isPaused={!!league?.paused}
-          updateDraftStatus={(status) => draftStatusMutation.mutate({ status })}
-        />
 
         <div className="auction-layout">
           <section className="panel panel-auction">

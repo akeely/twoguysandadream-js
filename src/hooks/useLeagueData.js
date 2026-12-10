@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { adminApi, leagueApi, ownerApi } from '../api';
+import { adminApi, commissionerApi, leagueApi, ownerApi } from '../api';
 
 export const queryKeys = {
   league: (leagueId) => ['league', leagueId],
@@ -9,6 +9,7 @@ export const queryKeys = {
   owner: () => ['owner', 'me'],
   availablePlayers: (leagueId) => ['available-players', leagueId],
   draftResults: (leagueId) => ['draft-results', leagueId],
+  commissioner: (leagueId) => ['commissioner', leagueId],
   adminUsers: () => ['admin', 'users'],
 };
 
@@ -16,7 +17,16 @@ export function useLeague(leagueId, options = {}) {
   return useQuery({ queryKey: queryKeys.league(leagueId), queryFn: async () => (await leagueApi.getLeague(leagueId)).data, enabled: !!leagueId, ...options });
 }
 export function useAuctionBoard(leagueId, options = {}) {
-  return useQuery({ queryKey: queryKeys.auctionBoard(leagueId), queryFn: async () => (await leagueApi.getAuctionBoard(leagueId)).data, enabled: !!leagueId, ...options });
+  return useQuery({
+    queryKey: queryKeys.auctionBoard(leagueId),
+    queryFn: async () => {
+      const data = (await leagueApi.getAuctionBoard(leagueId)).data;
+      // Guard against HTML login pages and other non-list payloads so the auction page can still render.
+      return Array.isArray(data) ? data : [];
+    },
+    enabled: !!leagueId,
+    ...options,
+  });
 }
 export function useTeams(leagueId, options = {}) {
   return useQuery({ queryKey: queryKeys.teams(leagueId), queryFn: async () => [...(await leagueApi.getTeams(leagueId)).data].sort((a,b)=>a.name.localeCompare(b.name)), enabled: !!leagueId, ...options });
@@ -43,7 +53,9 @@ export function useBidMutation(leagueId) {
 export function useNominatePlayerMutation(leagueId) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ playerId }) => leagueApi.postBidNomination(leagueId, playerId),
+    mutationFn: ({ playerId, commissioner = false }) => commissioner
+      ? leagueApi.postBidNominationAsCommissioner(leagueId, playerId)
+      : leagueApi.postBidNomination(leagueId, playerId),
     onSuccess: () => { qc.invalidateQueries({ queryKey: queryKeys.availablePlayers(leagueId) }); qc.invalidateQueries({ queryKey: queryKeys.auctionBoard(leagueId) }); qc.invalidateQueries({ queryKey: queryKeys.myTeam(leagueId) }); },
   });
 }
@@ -52,6 +64,47 @@ export function useDraftStatusMutation(leagueId) {
   return useMutation({
     mutationFn: ({ status }) => leagueApi.updateDraftStatus(leagueId, status),
     onSuccess: () => { qc.invalidateQueries({ queryKey: queryKeys.league(leagueId) }); },
+  });
+}
+export function useCommissionerState(leagueId, options = {}) {
+  return useQuery({
+    queryKey: queryKeys.commissioner(leagueId),
+    queryFn: async () => (await commissionerApi.getState(leagueId)).data,
+    enabled: !!leagueId,
+    ...options,
+  });
+}
+export function useCommissionerStatusMutation(leagueId) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ status }) => commissionerApi.updateStatus(leagueId, status),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.commissioner(leagueId) });
+      qc.invalidateQueries({ queryKey: queryKeys.league(leagueId) });
+      qc.invalidateQueries({ queryKey: queryKeys.auctionBoard(leagueId) });
+    },
+  });
+}
+export function useCommissionerSettingsMutation(leagueId) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (settings) => commissionerApi.updateSettings(leagueId, settings),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.commissioner(leagueId) });
+      qc.invalidateQueries({ queryKey: queryKeys.league(leagueId) });
+    },
+  });
+}
+export function useTeamAddsMutation(leagueId) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ teamId, adds }) => commissionerApi.updateTeamAdds(leagueId, teamId, adds),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.commissioner(leagueId) });
+      qc.invalidateQueries({ queryKey: queryKeys.teams(leagueId) });
+      qc.invalidateQueries({ queryKey: queryKeys.myTeam(leagueId) });
+      qc.invalidateQueries({ queryKey: queryKeys.league(leagueId) });
+    },
   });
 }
 export function useAdminUsers(options = {}) {

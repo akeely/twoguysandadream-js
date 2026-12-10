@@ -8,8 +8,16 @@ export const leagueApi = {
   getAvailablePlayers: (leagueId) => apiClient.get(`/api/league/${leagueId}/player?available=true`),
   getDraftResults: (leagueId) => apiClient.get(`/api/league/${leagueId}`),
   postBidNomination: (leagueId, playerId) => apiClient.post(`/api/league/${leagueId}/bid`, { playerId }, withCsrf()),
+  postBidNominationAsCommissioner: (leagueId, playerId) => apiClient.post(`/api/league/${leagueId}/bid?commissioner=true`, { playerId }, withCsrf()),
   putBid: (leagueId, playerId, amount) => apiClient.put(`/api/league/${leagueId}/bid/${playerId}`, { amount }, withCsrf()),
   updateDraftStatus: (leagueId, status) => apiClient.put(`/api/league/${leagueId}/draftstatus`, { status }, withCsrf()),
+};
+
+export const commissionerApi = {
+  getState: (leagueId) => apiClient.get(`/api/league/${leagueId}/commissioner`),
+  updateStatus: (leagueId, status) => apiClient.put(`/api/league/${leagueId}/commissioner/status`, { status }, withCsrf()),
+  updateSettings: (leagueId, settings) => apiClient.put(`/api/league/${leagueId}/commissioner/settings`, settings, withCsrf()),
+  updateTeamAdds: (leagueId, teamId, adds) => apiClient.put(`/api/league/${leagueId}/commissioner/teams/${teamId}/adds`, { adds }, withCsrf()),
 };
 
 export const ownerApi = {

@@ -25,9 +25,9 @@ const INITIAL_FORM = {
   sport: 'football',
   draftType: 'auction',
   salaryCap: '200',
-  auctionLength: '15',
-  bidTimeExtension: '10',
-  bidTimeBuffer: '5',
+  auctionLength: '120',
+  bidTimeExtension: '60',
+  bidTimeBuffer: '60',
   rosterSize: '16',
 };
 

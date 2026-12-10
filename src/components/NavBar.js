@@ -6,40 +6,32 @@ export default function NavBar({ leagueId, numAdds = 0 }) {
     <header className="app-header">
       <div className="app-header-inner container">
         <div className="brand-wrap">
-          <a className="brand" href="#top" onClick={(e) => e.preventDefault()}>
+          <div className="brand" aria-label="Two Guys and a Dream">
             <span className="brand-mark">TG</span>
             <span className="brand-text">
               <span className="brand-title">Two Guys and a Dream</span>
-              <span className="brand-subtitle">Fantasy Auction</span>
+              <span className="brand-subtitle">Fantasy auction draft room</span>
             </span>
-          </a>
+          </div>
         </div>
 
         <nav className="main-nav" aria-label="Primary">
-          <NavLink
-            to={`/league/${leagueId}/auction`}
-            className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
-          >
+          <NavLink to={`/league/${leagueId}/auction`} className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}>
             Auction
           </NavLink>
-          <NavLink
-            to={`/league/${leagueId}/availableplayers`}
-            className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
-          >
+          <NavLink to={`/league/${leagueId}/availableplayers`} className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}>
             <span>Add Player</span>
             {numAdds > 0 && <span className="badge">{numAdds}</span>}
           </NavLink>
-          <NavLink
-            to={`/league/${leagueId}/results`}
-            className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
-          >
+          <NavLink to={`/league/${leagueId}/results`} className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}>
             Draft Results
           </NavLink>
         </nav>
 
         <div className="header-actions">
+          <span className="chip chip-muted hide-sm">League {leagueId}</span>
           <a className="ghost-link" href="/logout" title="Logout">
-            <span aria-hidden="true">⚙</span>
+            <span aria-hidden="true">↗</span>
             <span className="hide-sm">Logout</span>
           </a>
         </div>

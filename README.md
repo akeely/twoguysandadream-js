@@ -51,3 +51,10 @@ Build output is written to `build/` (kept for existing deploy flow compatibility
 - Preferred: `VITE_API_BASE_URL` (or `REACT_APP_API_BASE_URL`) e.g. `http://localhost:8080`
 - Legacy supported: `REACT_APP_SERVER` / `VITE_API_SERVER` host-only values (e.g. `http://localhost`); `:8080` is appended automatically
 - Vite dev proxy: `/api` -> `VITE_DEV_API_TARGET` (default `http://localhost:8080`)
+
+## API port behavior
+
+- If `VITE_API_BASE_URL` / `REACT_APP_API_BASE_URL` is set, it is used as-is (recommended; include port there if needed).
+- If using legacy `REACT_APP_SERVER` / `VITE_API_SERVER` host-only values, the app appends `:8080` by default for backward compatibility.
+- To disable port appending for legacy host-only config (e.g. production behind standard HTTPS port), set `VITE_API_PORT=none` (or `REACT_APP_API_PORT=none`).
+- You can also set an explicit port override with `VITE_API_PORT=8443`.

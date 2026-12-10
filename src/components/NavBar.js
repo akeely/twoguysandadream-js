@@ -1,7 +1,12 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 
+import { useOwner } from '../hooks/useLeagueData';
+
 export default function NavBar({ leagueId, numAdds = 0 }) {
+  const { data: owner } = useOwner();
+  const isAdmin = !!owner?.admin;
+
   return (
     <header className="app-header">
       <div className="app-header-inner container">
@@ -16,20 +21,29 @@ export default function NavBar({ leagueId, numAdds = 0 }) {
         </div>
 
         <nav className="main-nav" aria-label="Primary">
-          <NavLink to={`/league/${leagueId}/auction`} className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}>
-            Auction
-          </NavLink>
-          <NavLink to={`/league/${leagueId}/availableplayers`} className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}>
-            <span>Add Player</span>
-            {numAdds > 0 && <span className="badge">{numAdds}</span>}
-          </NavLink>
-          <NavLink to={`/league/${leagueId}/results`} className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}>
-            Draft Results
-          </NavLink>
+          {leagueId && (
+            <>
+              <NavLink to={`/league/${leagueId}/auction`} className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}>
+                Auction
+              </NavLink>
+              <NavLink to={`/league/${leagueId}/availableplayers`} className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}>
+                <span>Add Player</span>
+                {numAdds > 0 && <span className="badge">{numAdds}</span>}
+              </NavLink>
+              <NavLink to={`/league/${leagueId}/results`} className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}>
+                Draft Results
+              </NavLink>
+            </>
+          )}
+          {isAdmin && (
+            <NavLink to="/admin" className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}>
+              Admin Tools
+            </NavLink>
+          )}
         </nav>
 
         <div className="header-actions">
-          <span className="chip chip-muted hide-sm">League {leagueId}</span>
+          {leagueId && <span className="chip chip-muted hide-sm">League {leagueId}</span>}
           <a className="ghost-link" href="/logout" title="Logout">
             <span aria-hidden="true">↗</span>
             <span className="hide-sm">Logout</span>

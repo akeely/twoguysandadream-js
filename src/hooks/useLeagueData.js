@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { leagueApi, ownerApi } from '../api';
+import { adminApi, leagueApi, ownerApi } from '../api';
 
 export const queryKeys = {
   league: (leagueId) => ['league', leagueId],
@@ -9,6 +9,7 @@ export const queryKeys = {
   owner: () => ['owner', 'me'],
   availablePlayers: (leagueId) => ['available-players', leagueId],
   draftResults: (leagueId) => ['draft-results', leagueId],
+  adminUsers: () => ['admin', 'users'],
 };
 
 export function useLeague(leagueId, options = {}) {
@@ -51,5 +52,13 @@ export function useDraftStatusMutation(leagueId) {
   return useMutation({
     mutationFn: ({ status }) => leagueApi.updateDraftStatus(leagueId, status),
     onSuccess: () => { qc.invalidateQueries({ queryKey: queryKeys.league(leagueId) }); },
+  });
+}
+export function useAdminUsers(options = {}) {
+  return useQuery({ queryKey: queryKeys.adminUsers(), queryFn: async () => (await adminApi.getUsers()).data, ...options });
+}
+export function useCreateLeagueMutation() {
+  return useMutation({
+    mutationFn: (league) => adminApi.createLeague(league),
   });
 }

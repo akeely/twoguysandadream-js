@@ -5,6 +5,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 import App from './App';
+import AdminTools from './pages/AdminTools';
 import Auction from './pages/Auction';
 import AddPlayer from './pages/AddPlayer';
 import DraftResults from './pages/DraftResults';
@@ -18,6 +19,7 @@ root.render(
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<App />} />
+        <Route path="/admin" element={<AdminTools />} />
         <Route path="/league/:leagueId/auction" element={<Auction />} />
         <Route path="/league/:leagueId/availableplayers" element={<AddPlayer />} />
         <Route path="/league/:leagueId/results" element={<DraftResults />} />

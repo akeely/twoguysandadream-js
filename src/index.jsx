@@ -10,6 +10,7 @@ import Auction from './pages/Auction';
 import AddPlayer from './pages/AddPlayer';
 import CommissionerTools from './pages/CommissionerTools';
 import DraftResults from './pages/DraftResults';
+import MyLeagues from './pages/MyLeagues';
 import { queryClient } from './queryClient';
 
 const container = document.getElementById('root');
@@ -21,6 +22,7 @@ root.render(
       <Routes>
         <Route path="/" element={<App />} />
         <Route path="/admin" element={<AdminTools />} />
+        <Route path="/leagues" element={<MyLeagues />} />
         <Route path="/league/:leagueId/auction" element={<Auction />} />
         <Route path="/league/:leagueId/availableplayers" element={<AddPlayer />} />
         <Route path="/league/:leagueId/commissioner" element={<CommissionerTools />} />

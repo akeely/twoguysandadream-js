@@ -22,6 +22,7 @@ export const commissionerApi = {
 
 export const ownerApi = {
   getMe: () => apiClient.get('/api/owner/me'),
+  getMyLeagues: () => apiClient.get('/api/owner/me/leagues'),
 };
 
 export const adminApi = {

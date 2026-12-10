@@ -1,21 +1,14 @@
 import React from 'react';
 
-export default class WonPlayer extends React.Component {
-
-    render() {
-
-        var player = this.props.rosterEntry.player;
-        var cost = this.props.rosterEntry.cost;
-
-        var positions = player.positions
-            .map(function(pos) { return pos.name; })
-            .join(', ');
-
-        return (
-            <tr>
-                <td>{player.name} - <span className="text-muted small">{positions}</span></td>
-                <td>${cost}</td>
-            </tr>
-        );
-    }
+export default function WonPlayer({ rosteredPlayer }) {
+  const positions = (rosteredPlayer.player.positions || []).map((pos) => pos.name).join(', ');
+  return (
+    <li className="roster-item">
+      <div>
+        <div className="roster-player-name">{rosteredPlayer.player.name}</div>
+        <div className="muted small-text">{positions}</div>
+      </div>
+      <div className="roster-price">${rosteredPlayer.cost}</div>
+    </li>
+  );
 }

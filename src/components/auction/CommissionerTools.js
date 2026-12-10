@@ -2,49 +2,29 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 
 export default class CommissionerTools extends Component {
+  static propTypes = {
+    isCommissioner: PropTypes.bool,
+    isPaused: PropTypes.bool,
+    updateDraftStatus: PropTypes.func,
+  };
 
-    static propTypes = {
-        isCommissioner: PropTypes.bool,
-        isPaused: PropTypes.bool,
-        updateDraftStatus: PropTypes.func
-    };
+  render() {
+    const { isCommissioner, isPaused, updateDraftStatus } = this.props;
+    if (!isCommissioner) return null;
 
-    render() {
+    const nextStatus = isPaused ? 'open' : 'paused';
+    const label = isPaused ? 'Resume Draft' : 'Pause Draft';
 
-        const {
-            isCommissioner,
-            isPaused,
-            updateDraftStatus
-        } = this.props;
-
-        if (!isCommissioner) {
-            return null;
-        }
-
-        if (isPaused) {
-
-            const onClickFunc = updateDraftStatus.bind(null, "open");
-            return (
-              <div className="row">
-                  <div className="col-md-4" />
-                  <div className="col-md-4">
-                    <button className="btn btn-default" onClick={onClickFunc}>Unpause</button>
-                  </div>
-                  <div className="col-md-4" />
-              </div>
-            );
-        }
-
-        const onClickFunc = updateDraftStatus.bind(null, "paused");
-
-        return (
-            <div className="row">
-                <div className="col-md-4" />
-                <div className="col-md-4">
-                    <button className="btn btn-default" onClick={onClickFunc}>Pause</button>
-                </div>
-                <div className="col-md-4" />
-            </div>
-        );
-    };
+    return (
+      <div className="commissioner-bar">
+        <div>
+          <p className="commissioner-title">Commissioner Controls</p>
+          <p className="commissioner-subtitle">Pause or resume bidding for the league.</p>
+        </div>
+        <button className={`btn ${isPaused ? 'btn-primary' : 'btn-secondary'}`} onClick={() => updateDraftStatus(nextStatus)}>
+          {label}
+        </button>
+      </div>
+    );
+  }
 }

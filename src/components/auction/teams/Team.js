@@ -1,35 +1,20 @@
 import React from 'react';
 
-export default class Team extends React.Component {
+export default function Team({ team, currentTeam, updateTeam }) {
+  const remainingRosterSpots = Number(team.statistics?.rosterSize || 0) - Number(team.statistics?.adds || 0);
+  const selected = currentTeam === team.id;
 
-    constructor(props) {
-        super(props);
-
-        this.updateTeam = this.updateTeam.bind(this);
-    }
-
-    updateTeam() {
-        this.props.updateTeam(this.props.team.id);
-    }
-
-    render() {
-
-        var highlightClass= '';
-
-        if (this.props.team.id === this.props.currentTeam) {
-            highlightClass = 'info';
-        }
-
-        return (
-            <tr className={highlightClass} id={'team.' + this.props.team.id}>
-                <td><a href="#" onClick={this.updateTeam}>{this.props.team.name}</a></td>
-                <td>{this.props.team.statistics.availableBudget}</td>
-                <td>{this.props.team.statistics.maxBid}</td>
-                <td>
-                    {this.props.team.statistics.openRosterSpots}&#47;16
-                    &#160;<span className="badge">{this.props.team.statistics.adds}</span>
-                </td>
-            </tr>
-        );
-    }
+  return (
+    <tr className={selected ? 'row-selected team-row' : 'team-row'} onClick={() => updateTeam(team.id)} style={{ cursor: 'pointer' }}>
+      <td>
+        <div className="team-name-cell">
+          <span className="team-name">{team.name}</span>
+          {selected && <span className="chip chip-muted">Viewing</span>}
+        </div>
+      </td>
+      <td className="text-right">${Number(team.budget || 0).toFixed(2)}</td>
+      <td className="text-right">{remainingRosterSpots}</td>
+      <td className="text-right">${Number(team.statistics?.maxBid || 0).toFixed(2)}</td>
+    </tr>
+  );
 }

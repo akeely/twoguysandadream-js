@@ -1,139 +1,80 @@
-import React from 'react';
-import {
-    connect
-} from 'react-redux';
-import {
-    bindActionCreators
-} from 'redux';
-
-import {BootstrapTable, TableHeaderColumn} from 'react-bootstrap-table';
-
-import 'react-bootstrap-table/css/react-bootstrap-table.css';
-import 'font-awesome/css/font-awesome.css';
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
 
 import NavBar from '../components/NavBar';
-import * as Actions from '../actions/AddPlayer';
-import * as TeamActions from '../actions/Team';
+import SimpleTable from '../components/SimpleTable';
+import { useAvailablePlayers, useMyTeam, useNominatePlayerMutation } from '../hooks/useLeagueData';
 
+export default function AddPlayerPage() {
+  const { leagueId } = useParams();
+  const { data: availablePlayers = [], isLoading } = useAvailablePlayers(leagueId);
+  const { data: activeTeam = { id: -1, statistics: { adds: 0 } } } = useMyTeam(leagueId);
+  const nominateMutation = useNominatePlayerMutation(leagueId);
+  const [alerts, setAlerts] = useState([]);
 
-class AddPlayer extends React.Component {
+  useEffect(() => () => setAlerts([]), [leagueId]);
 
-    loadPlayers() {
-
-        this.props.actions.getAvailablePlayers(this.props.leagueId);
-        this.props.actions.getTeam(this.props.leagueId);
-    };
-
-    componentDidMount() {
-        this.loadPlayers();
-    };
-
-    componentWillUnmount() {
-        this.props.actions.clearAlerts();
+  const onAddPlayer = async (playerId, playerName) => {
+    try {
+      await nominateMutation.mutateAsync({ playerId });
+      setAlerts((prev) => [{ type: 'success', text: `Added ${playerName}` }, ...prev]);
+    } catch {
+      setAlerts((prev) => [{ type: 'danger', text: `Adding ${playerName} failed.` }, ...prev]);
     }
+  };
 
-    render() {
+  const rows = (availablePlayers || []).map((player) => ({
+    formattedPositions: (player.positions || []).map((p) => p.name).join('/'),
+    ...player,
+  }));
 
-        const availablePlayers = this.props.availablePlayers.map(function(player) {
-            return {
-                formattedPositions: player.positions.map(p => p.name).join('/'),
-                ...player
-            }
-        });
+  const columns = [
+    { key: 'rank', label: 'Rank', sortable: true, sortValue: (row) => Number(row.rank) || 0, render: (row) => row.rank },
+    { key: 'name', label: 'Name', filter: 'text', filterPlaceholder: 'Filter name', sortable: true, render: (row) => row.name },
+    { key: 'realTeam', label: 'Team', filter: 'text', filterPlaceholder: 'Filter team', sortable: true, render: (row) => row.realTeam },
+    { key: 'formattedPositions', label: 'Positions', filter: 'text', filterPlaceholder: 'Filter positions', sortable: true, render: (row) => row.formattedPositions },
+    {
+      key: 'add',
+      label: 'Action',
+      align: 'center',
+      width: 90,
+      render: (row) => (
+        <button type="button" className="btn btn-secondary btn-sm" onClick={() => onAddPlayer(row.id, row.name)} title={`Add ${row.name}`} aria-label={`Add ${row.name}`}>
+          + Add
+        </button>
+      ),
+    },
+  ];
 
-        const addFunc = this.props.actions.addPlayer.bind(this, this.props.leagueId);
+  return (
+    <div className="app-shell">
+      <NavBar leagueId={leagueId} numAdds={activeTeam?.statistics?.adds || 0} />
+      <main className="container page-main">
+        <div className="page-hero">
+          <div>
+            <p className="eyebrow">League {leagueId}</p>
+            <h1 className="page-title">Add Players</h1>
+            <p className="page-subtitle">Search the available player pool and add players to the auction.</p>
+          </div>
+        </div>
 
-        const formatAdd = (cell, row) => (
-            <i
-                className="fa fa-plus-circle fa-lg"
-                onClick={addFunc.bind(this, cell, row.name)}
-                style={{cursor: 'pointer', color: '#337ab7', textAlign: 'center'}}
-            />
-        );
-
-        const hasNotifications = this.props.addedPlayers.length > 0 || this.props.failedAdds.length > 0;
-
-        const added = this.props.addedPlayers
-            .map((name) => <div className="alert alert-success" key={name}>Added {name}</div>);
-        const failed = this.props.failedAdds
-            .map((name) => <div className="alert alert-danger" key={name}>Adding {name} failed.</div>);
-
-        const Alerts = () => (
+        <section className="panel">
+          <div className="panel-header">
             <div>
-                {added}
-                {failed}
+              <h2 className="panel-title">Available Players</h2>
+              <p className="panel-subtitle">Filter by name, team, or position.</p>
             </div>
-        );
-
-        const Players = () => (
-
-            <BootstrapTable
-                    bordered={false}
-                    data={availablePlayers}
-                    hover
-                    keyField="id"
-                    options={ { noDataText: 'Loading...' } }
-                    pagination
-                    striped>
-                <TableHeaderColumn dataField="rank">Rank</TableHeaderColumn>
-                <TableHeaderColumn
-                        dataField="name"
-                        filter={{type: 'TextFilter'}}>
-                    Name
-                </TableHeaderColumn>
-                <TableHeaderColumn
-                        dataField="realTeam"
-                        filter={{type: 'TextFilter'}}>
-                    Team
-                </TableHeaderColumn>
-                <TableHeaderColumn
-                        dataField="formattedPositions"
-                        filter={{type: 'TextFilter'}}>
-                    Positions
-                </TableHeaderColumn>
-                <TableHeaderColumn
-                    dataAlign="center"
-                    dataField="id"
-                    dataFormat={formatAdd}>
-
-                </TableHeaderColumn>
-            </BootstrapTable>
-        );
-
-        return (
-            <div>
-                <NavBar
-                    leagueId={this.props.leagueId}
-                    numAdds={this.props.activeTeam.statistics.adds}
-                />
-                <div className="container pageBlock">
-                    <div className="row">
-                        <div className="col-xs-12">
-                            <div className="panel-body">
-                                {hasNotifications && <Alerts />}
-                                <Players />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        );
-    };
+          </div>
+          <div className="panel-body">
+            {alerts.length > 0 && (
+              <div className="alerts-stack">
+                {alerts.map((a, i) => <div className={`alert alert-${a.type}`} key={`${a.type}-${a.text}-${i}`}>{a.text}</div>)}
+              </div>
+            )}
+            <SimpleTable columns={columns} rows={rows} rowKey="id" noDataText={isLoading ? 'Loading...' : 'No available players found.'} defaultPageSize={10} pageSizeOptions={[10, 25, 50, 100]} />
+          </div>
+        </section>
+      </main>
+    </div>
+  );
 }
-
-function mapStateToProps(state, ownProps) {
-
-    return {
-        leagueId: ownProps.match.params.leagueId,
-        ...state.root.availablePlayers,
-        activeTeam: state.root.activeTeam.activeTeam
-    };
-}
-
-function mapDispatchToProps(dispatch) {
-    return {
-        actions: bindActionCreators(Object.assign({}, Actions, TeamActions), dispatch)
-    };
-}
-
-export default connect(mapStateToProps, mapDispatchToProps)(AddPlayer);

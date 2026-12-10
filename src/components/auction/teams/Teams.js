@@ -1,35 +1,30 @@
 import React from 'react';
-
 import Team from './Team';
 
-export default class Teams extends React.Component {
-    render() {
-        var teams = this.props.teams.map((team) =>
-            <Team
-                currentTeam={this.props.currentTeam}
-                key={'team.' + team.id}
-                team={team}
-                updateTeam={this.props.updateTeam}
-            />
-        );
-
-        return (
-            <table className="table table-striped table-condensed small">
-                <thead>
-                    <tr>
-                        <th colSpan="4" className="success">League</th>
-                    </tr>
-                    <tr>
-                        <th>Team</th>
-                        <th>Budget</th>
-                        <th>Max</th>
-                        <th>Roster</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {teams}
-                </tbody>
-            </table>
-        );
-    }
+export default function Teams({ teams = [], currentTeam, updateTeam }) {
+  return (
+    <div className="panel-subsection">
+      <div className="panel-subsection-header">
+        <h3 className="panel-subsection-title">Teams</h3>
+        <p className="muted small-text">Select a team to view roster details.</p>
+      </div>
+      <div className="table-wrap">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th className="text-right">Budget</th>
+              <th className="text-right">Spots</th>
+              <th className="text-right">Max Bid</th>
+            </tr>
+          </thead>
+          <tbody>
+            {teams.map((team) => (
+              <Team key={team.id} team={team} currentTeam={currentTeam} updateTeam={updateTeam} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 }

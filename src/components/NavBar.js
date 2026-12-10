@@ -1,60 +1,49 @@
-import React, { Component } from 'react';
+import React from 'react';
+import { NavLink } from 'react-router-dom';
 
-import { Navbar, Nav, NavItem, NavDropdown, MenuItem } from 'react-bootstrap';
+export default function NavBar({ leagueId, numAdds = 0 }) {
+  return (
+    <header className="app-header">
+      <div className="app-header-inner container">
+        <div className="brand-wrap">
+          <a className="brand" href="#top" onClick={(e) => e.preventDefault()}>
+            <span className="brand-mark">TG</span>
+            <span className="brand-text">
+              <span className="brand-title">Two Guys and a Dream</span>
+              <span className="brand-subtitle">Fantasy Auction</span>
+            </span>
+          </a>
+        </div>
 
-import { NavLink } from 'react-router-dom'
+        <nav className="main-nav" aria-label="Primary">
+          <NavLink
+            to={`/league/${leagueId}/auction`}
+            className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
+          >
+            Auction
+          </NavLink>
+          <NavLink
+            to={`/league/${leagueId}/availableplayers`}
+            className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
+          >
+            <span>Add Player</span>
+            {numAdds > 0 && <span className="badge">{numAdds}</span>}
+          </NavLink>
+          <NavLink
+            to={`/league/${leagueId}/results`}
+            className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
+          >
+            Draft Results
+          </NavLink>
+        </nav>
 
-export default class NavBar extends Component {
-
-    render() {
-
-        const leagueId = this.props.leagueId;
-
-        const adds = this.props.numAdds;
-        let Badge = () => (<span></span>);
-        if (adds > 0) {
-            Badge = () => (<span className="badge">{adds}</span>);
-        }
-        return (
-
-            <Navbar collapseOnSelect>
-              <Navbar.Header>
-                <Navbar.Brand>
-                  <a href="#brand">Two Guys and a Dream</a>
-                </Navbar.Brand>
-                <Navbar.Toggle />
-              </Navbar.Header>
-              <Navbar.Collapse>
-                <Nav>
-                    <NavItem eventKey={1} href='#'>
-                        <NavLink to={`/league/${leagueId}/auction`}>
-                            Auction
-                        </NavLink>
-                    </NavItem>
-                    <NavItem eventKey={2} href='#'>
-                        <NavLink to={`/league/${leagueId}/availableplayers`}>
-                            Add Player <Badge/>
-                        </NavLink>
-                    </NavItem>
-                    <NavItem eventKey={3} href='#'>
-                        <NavLink to={`/league/${leagueId}/results`}>
-                            Draft Results
-                        </NavLink>
-                    </NavItem>
-                </Nav>
-                <Nav pullRight>
-                    <NavDropdown 
-                      eventKey='1' 
-                      title={
-                        <span><i className="fa fa-cog fa-2x" /></span>
-                      }
-                    >
-                        <MenuItem eventKey='1.1' activeClassName="active" to="/logout">Logout</MenuItem>
-                    </NavDropdown>
-                </Nav>
-              </Navbar.Collapse>
-            </Navbar>
-
-        );
-    };
+        <div className="header-actions">
+          <a className="ghost-link" href="/logout" title="Logout">
+            <span aria-hidden="true">⚙</span>
+            <span className="hide-sm">Logout</span>
+          </a>
+        </div>
+      </div>
+    </header>
+  );
 }

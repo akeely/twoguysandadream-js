@@ -431,6 +431,7 @@ code {
   border-color: #cbd8c8;
 }
 .btn-secondary:hover { background: #f0f5ee; }
+.action-buttons { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 
 /* Admin forms */
 .form-grid {

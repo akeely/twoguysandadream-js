@@ -11,15 +11,22 @@ export default function AddPlayerPage() {
   const { data: activeTeam = { id: -1, statistics: { adds: 0 } } } = useMyTeam(leagueId);
   const nominateMutation = useNominatePlayerMutation(leagueId);
   const [alerts, setAlerts] = useState([]);
+  const isCommissioner = !!activeTeam?.commissioner;
 
   useEffect(() => () => setAlerts([]), [leagueId]);
 
-  const onAddPlayer = async (playerId, playerName) => {
+  const onAddPlayer = async (playerId, playerName, { commissioner = false } = {}) => {
     try {
-      await nominateMutation.mutateAsync({ playerId });
-      setAlerts((prev) => [{ type: 'success', text: `Added ${playerName}` }, ...prev]);
+      await nominateMutation.mutateAsync({ playerId, commissioner });
+      setAlerts((prev) => [{
+        type: 'success',
+        text: `${commissioner ? 'Commissioner added' : 'Added'} ${playerName}`,
+      }, ...prev]);
     } catch {
-      setAlerts((prev) => [{ type: 'danger', text: `Adding ${playerName} failed.` }, ...prev]);
+      setAlerts((prev) => [{
+        type: 'danger',
+        text: `${commissioner ? 'Commissioner adding' : 'Adding'} ${playerName} failed.`,
+      }, ...prev]);
     }
   };
 
@@ -37,11 +44,18 @@ export default function AddPlayerPage() {
       key: 'add',
       label: 'Action',
       align: 'center',
-      width: 90,
+      width: isCommissioner ? 220 : 90,
       render: (row) => (
-        <button type="button" className="btn btn-secondary btn-sm" onClick={() => onAddPlayer(row.id, row.name)} title={`Add ${row.name}`} aria-label={`Add ${row.name}`}>
-          + Add
-        </button>
+        <div className="action-buttons">
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => onAddPlayer(row.id, row.name)} title={`Add ${row.name}`} aria-label={`Add ${row.name}`}>
+            + Add
+          </button>
+          {isCommissioner && (
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => onAddPlayer(row.id, row.name, { commissioner: true })} title={`Commissioner add ${row.name}`} aria-label={`Commissioner add ${row.name}`}>
+              + Commish Add
+            </button>
+          )}
+        </div>
       ),
     },
   ];

@@ -8,6 +8,7 @@ export const leagueApi = {
   getAvailablePlayers: (leagueId) => apiClient.get(`/api/league/${leagueId}/player?available=true`),
   getDraftResults: (leagueId) => apiClient.get(`/api/league/${leagueId}`),
   postBidNomination: (leagueId, playerId) => apiClient.post(`/api/league/${leagueId}/bid`, { playerId }, withCsrf()),
+  postBidNominationAsCommissioner: (leagueId, playerId) => apiClient.post(`/api/league/${leagueId}/bid?commissioner=true`, { playerId }, withCsrf()),
   putBid: (leagueId, playerId, amount) => apiClient.put(`/api/league/${leagueId}/bid/${playerId}`, { amount }, withCsrf()),
   updateDraftStatus: (leagueId, status) => apiClient.put(`/api/league/${leagueId}/draftstatus`, { status }, withCsrf()),
 };

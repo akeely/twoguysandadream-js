@@ -53,7 +53,9 @@ export function useBidMutation(leagueId) {
 export function useNominatePlayerMutation(leagueId) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ playerId }) => leagueApi.postBidNomination(leagueId, playerId),
+    mutationFn: ({ playerId, commissioner = false }) => commissioner
+      ? leagueApi.postBidNominationAsCommissioner(leagueId, playerId)
+      : leagueApi.postBidNomination(leagueId, playerId),
     onSuccess: () => { qc.invalidateQueries({ queryKey: queryKeys.availablePlayers(leagueId) }); qc.invalidateQueries({ queryKey: queryKeys.auctionBoard(leagueId) }); qc.invalidateQueries({ queryKey: queryKeys.myTeam(leagueId) }); },
   });
 }

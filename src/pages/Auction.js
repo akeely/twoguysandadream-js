@@ -11,7 +11,7 @@ export default function AuctionPage() {
   const { leagueId } = useParams();
   const { data: auctionPlayersRaw = [] } = useAuctionBoard(leagueId, { refetchInterval: 1000 });
   const { data: activeTeam = { id: -1, statistics: { adds: 0 } } } = useMyTeam(leagueId, { refetchInterval: 2000 });
-  const { data: league = { draftStatus: 'open', paused: false } } = useLeague(leagueId, { refetchInterval: 2000 });
+  const { data: league = { name: '', draftStatus: 'open', paused: false } } = useLeague(leagueId, { refetchInterval: 2000 });
   useOwner();
 
   const bidMutation = useBidMutation(leagueId);
@@ -36,27 +36,15 @@ export default function AuctionPage() {
     <div className="app-shell">
       <NavBar leagueId={leagueId} numAdds={activeTeam?.statistics?.adds || 0} />
       <main className="container page-main">
-        <div className="page-hero">
-          <div>
-            <p className="eyebrow">League {leagueId}</p>
-            <h1 className="page-title">Live Auction</h1>
-            <p className="page-subtitle">Track bids in real time, manage your roster, and keep the draft moving.</p>
-          </div>
-          <div className="hero-meta">
-            <span className={`status-pill ${league?.paused ? 'is-paused' : 'is-live'}`}>
-              {league?.paused ? 'Paused' : 'Live'}
-            </span>
-          </div>
+        <div className="auction-topbar">
+          <h1 className="auction-league-name">{league?.name || `League ${leagueId}`}</h1>
+          <span className={`status-pill ${league?.paused ? 'is-paused' : 'is-live'}`}>
+            {league?.paused ? 'Paused' : 'Live'}
+          </span>
         </div>
 
         <div className="auction-layout">
           <section className="panel panel-auction">
-            <div className="panel-header">
-              <div>
-                <h2 className="panel-title">Auction Board</h2>
-                <p className="panel-subtitle">Current nominations and active bids.</p>
-              </div>
-            </div>
             <AuctionBoard
               activeTeam={activeTeam?.id}
               auctionPlayers={auctionPlayers}
@@ -68,12 +56,6 @@ export default function AuctionPage() {
           </section>
 
           <section className="panel panel-teams">
-            <div className="panel-header">
-              <div>
-                <h2 className="panel-title">League Overview</h2>
-                <p className="panel-subtitle">Budgets, roster spots, and team rosters.</p>
-              </div>
-            </div>
             <TeamSummary activeTeamId={activeTeam?.id} leagueId={leagueId} />
           </section>
         </div>

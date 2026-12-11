@@ -30,13 +30,15 @@ export default function AuctionPlayer({ bid, activeTeam, isPaused, bidFunction, 
   return (
     <tr className={rowClass} id={'bid.' + bid.player.id}>
       <td>
-        <div className="player-name">{bid.player.name}</div>
-        <div className="muted small-text">{(bid.player.positions || []).map((pos) => pos.name).join(', ')}</div>
+        <div className="player-cell">
+          <span className="player-name">{bid.player.name}</span>
+          <span className="muted small-text player-positions">{(bid.player.positions || []).map((pos) => pos.name).join(', ')}</span>
+        </div>
       </td>
       <td>
         <div className="bid-amount-line">
           <strong>${bid.amount}</strong>
-          <span className="muted small-text"> by {bid.team}</span>
+          <span className="muted small-text">by {bid.team}</span>
         </div>
       </td>
       <td className={secondsRemaining < 21 && !isPaused ? 'text-center time-urgent' : 'text-center'}>

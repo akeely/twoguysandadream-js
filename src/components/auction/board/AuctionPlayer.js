@@ -16,14 +16,25 @@ function toTimeString(time, state, isPaused) {
   return formatDuration(time);
 }
 
-export default function AuctionPlayer({ bid, activeTeam, isPaused, bidFunction, leagueId, removeFunction }) {
+export default function AuctionPlayer({
+  bid,
+  activeTeam,
+  isPaused,
+  bidFunction,
+  leagueId,
+  removeFunction,
+  hideFunction,
+  unhideFunction,
+  isHidden = false,
+}) {
   const secondsRemaining = bid.secondsRemaining;
   const state = bid.state;
   const timeString = toTimeString(secondsRemaining, state, isPaused);
   const teamId = bid.teamId;
 
   let rowClass = '';
-  if (state === State.EXPIRED) rowClass = 'row-danger';
+  if (isHidden) rowClass = 'row-hidden';
+  else if (state === State.EXPIRED) rowClass = 'row-danger';
   else if (state === State.NEW || state === State.UPDATED) rowClass = 'row-warning';
   else if (teamId === activeTeam) rowClass = 'row-success';
 
@@ -41,11 +52,19 @@ export default function AuctionPlayer({ bid, activeTeam, isPaused, bidFunction, 
           <span className="muted small-text">by {bid.team}</span>
         </div>
       </td>
-      <td className={secondsRemaining < 21 && !isPaused ? 'text-center time-urgent' : 'text-center'}>
+      <td className={secondsRemaining < 21 && !isPaused && !isHidden ? 'text-center time-urgent' : 'text-center'}>
         <span className="time-pill">{timeString}</span>
       </td>
       <td>
-        <BidColumn bid={bid} bidFunction={bidFunction} leagueId={leagueId} removeFunction={removeFunction} />
+        <BidColumn
+          bid={bid}
+          bidFunction={bidFunction}
+          leagueId={leagueId}
+          removeFunction={removeFunction}
+          hideFunction={hideFunction}
+          unhideFunction={unhideFunction}
+          isHidden={isHidden}
+        />
       </td>
     </tr>
   );

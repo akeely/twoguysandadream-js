@@ -4,18 +4,15 @@ import Team from './Team';
 export default function Teams({ teams = [], currentTeam, updateTeam }) {
   return (
     <div className="panel-subsection">
-      <div className="panel-subsection-header">
-        <h3 className="panel-subsection-title">Teams</h3>
-        <p className="muted small-text">Select a team to view roster details.</p>
-      </div>
       <div className="table-wrap">
-        <table className="data-table">
+        <table className="data-table data-table-compact">
           <thead>
             <tr>
-              <th>Name</th>
+              <th>Team</th>
               <th className="text-right">Budget</th>
-              <th className="text-right">Spots</th>
               <th className="text-right">Max Bid</th>
+              <th className="text-right">Spots</th>
+              <th className="text-right">Adds</th>
             </tr>
           </thead>
           <tbody>

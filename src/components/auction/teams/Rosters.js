@@ -6,14 +6,13 @@ export default function Rosters({ teams = [], currentTeam }) {
 
   return (
     <div className="panel-subsection roster-panel">
-      <div className="panel-subsection-header roster-header">
-        <div>
-          <h3 className="panel-subsection-title">Roster</h3>
-          <p className="muted small-text">{team ? `Players won by ${team.name}` : 'Select a team to view players.'}</p>
+      <div className="roster-header">
+        <div className="roster-title-row">
+          <h3 className="panel-subsection-title">{team ? team.name : 'Roster'}</h3>
+          {team && <span className="muted small-text">{team.roster?.length || 0} players</span>}
         </div>
-        {team && <span className="chip">${Number(team.budget || 0).toFixed(2)} left</span>}
       </div>
-      {team ? <Roster roster={team.roster} /> : <div className="empty-state small-empty">No team selected.</div>}
+      {team ? <Roster roster={team.roster} /> : <div className="empty-state small-empty">Select a team to view roster.</div>}
     </div>
   );
 }

@@ -1,2 +1,2 @@
 export { apiClient, withCsrf } from './client';
-export { adminApi, commissionerApi, leagueApi, ownerApi } from './endpoints';
+export { adminApi, commissionerApi, keeperApi, leagueApi, ownerApi } from './endpoints';

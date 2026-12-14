@@ -1,13 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 
-import { useLeague, useMyLeagues, useMyTeam, useOwner } from '../hooks/useLeagueData';
+import { useKeeperTeam, useLeague, useMyLeagues, useMyTeam, useOwner } from '../hooks/useLeagueData';
 
 export default function NavBar({ leagueId, numAdds = 0 }) {
   const { data: owner } = useOwner();
   const { data: activeTeam } = useMyTeam(leagueId, { enabled: !!leagueId });
   const { data: myLeagues = [] } = useMyLeagues({ enabled: !!owner });
   const { data: currentLeague } = useLeague(leagueId, { enabled: !!leagueId });
+  const { data: keeperTeam } = useKeeperTeam(leagueId, { enabled: !!leagueId && !!activeTeam });
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
   const isAdmin = !!owner?.admin;
@@ -68,6 +69,11 @@ export default function NavBar({ leagueId, numAdds = 0 }) {
               <NavLink to={`/league/${leagueId}/results`} className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}>
                 Draft Results
               </NavLink>
+              {keeperTeam?.available && (
+                <NavLink to={`/league/${leagueId}/keepers`} className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}>
+                  Keepers
+                </NavLink>
+              )}
               {isCommissioner && (
                 <NavLink to={`/league/${leagueId}/commissioner`} className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}>
                   Commissioner Tools

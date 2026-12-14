@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { adminApi, commissionerApi, leagueApi, ownerApi } from '../api';
+import { adminApi, commissionerApi, keeperApi, leagueApi, ownerApi } from '../api';
 
 export const queryKeys = {
   league: (leagueId) => ['league', leagueId],
@@ -11,6 +11,9 @@ export const queryKeys = {
   availablePlayers: (leagueId) => ['available-players', leagueId],
   draftResults: (leagueId) => ['draft-results', leagueId],
   commissioner: (leagueId) => ['commissioner', leagueId],
+  keeperTeam: (leagueId) => ['keeper-team', leagueId],
+  keeperLeague: (leagueId) => ['keeper-league', leagueId],
+  keeperSettings: (leagueId) => ['keeper-settings', leagueId],
   adminUsers: () => ['admin', 'users'],
 };
 
@@ -117,5 +120,60 @@ export function useAdminUsers(options = {}) {
 export function useCreateLeagueMutation() {
   return useMutation({
     mutationFn: (league) => adminApi.createLeague(league),
+  });
+}
+
+export function useKeeperTeam(leagueId, options = {}) {
+  return useQuery({
+    queryKey: queryKeys.keeperTeam(leagueId),
+    queryFn: async () => (await keeperApi.getTeam(leagueId)).data,
+    enabled: !!leagueId,
+    ...options,
+  });
+}
+export function useLeagueKeepers(leagueId, options = {}) {
+  return useQuery({
+    queryKey: queryKeys.keeperLeague(leagueId),
+    queryFn: async () => (await keeperApi.getLeague(leagueId)).data,
+    enabled: !!leagueId,
+    ...options,
+  });
+}
+export function useSaveKeeperContractsMutation(leagueId) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ contracts, lock }) => keeperApi.saveContracts(leagueId, contracts, lock),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.keeperTeam(leagueId) });
+      qc.invalidateQueries({ queryKey: queryKeys.keeperLeague(leagueId) });
+    },
+  });
+}
+export function useSaveKeeperTagMutation(leagueId) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ playerId, type, lock }) => keeperApi.saveTag(leagueId, playerId, type, lock),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.keeperTeam(leagueId) });
+      qc.invalidateQueries({ queryKey: queryKeys.keeperLeague(leagueId) });
+    },
+  });
+}
+export function useCommissionerKeeperSettings(leagueId, options = {}) {
+  return useQuery({
+    queryKey: queryKeys.keeperSettings(leagueId),
+    queryFn: async () => (await commissionerApi.getKeeperSettings(leagueId)).data,
+    enabled: !!leagueId,
+    ...options,
+  });
+}
+export function useUpdateKeeperSettingsMutation(leagueId) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (settings) => commissionerApi.updateKeeperSettings(leagueId, settings),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.keeperSettings(leagueId) });
+      qc.invalidateQueries({ queryKey: queryKeys.keeperTeam(leagueId) });
+    },
   });
 }

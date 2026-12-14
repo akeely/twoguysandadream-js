@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import NavBar from '../components/NavBar';
+import KeeperRulesPanel from '../components/KeeperRulesPanel';
 import {
   useCommissionerSettingsMutation,
   useCommissionerState,
@@ -324,6 +325,8 @@ export default function CommissionerToolsPage() {
                 </div>
               </div>
             </section>
+
+            <KeeperRulesPanel leagueId={leagueId} enabled={isCommissioner} />
           </>
         )}
       </main>

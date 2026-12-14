@@ -17,7 +17,16 @@ export const commissionerApi = {
   getState: (leagueId) => apiClient.get(`/api/league/${leagueId}/commissioner`),
   updateStatus: (leagueId, status) => apiClient.put(`/api/league/${leagueId}/commissioner/status`, { status }, withCsrf()),
   updateSettings: (leagueId, settings) => apiClient.put(`/api/league/${leagueId}/commissioner/settings`, settings, withCsrf()),
+  getKeeperSettings: (leagueId) => apiClient.get(`/api/league/${leagueId}/commissioner/keepers`),
+  updateKeeperSettings: (leagueId, settings) => apiClient.put(`/api/league/${leagueId}/commissioner/keepers`, settings, withCsrf()),
   updateTeamAdds: (leagueId, teamId, adds) => apiClient.put(`/api/league/${leagueId}/commissioner/teams/${teamId}/adds`, { adds }, withCsrf()),
+};
+
+export const keeperApi = {
+  getTeam: (leagueId) => apiClient.get(`/api/league/${leagueId}/keeper`),
+  getLeague: (leagueId) => apiClient.get(`/api/league/${leagueId}/keeper/league`),
+  saveContracts: (leagueId, contracts, lock) => apiClient.put(`/api/league/${leagueId}/keeper/contracts`, { contracts, lock }, withCsrf()),
+  saveTag: (leagueId, playerId, type, lock) => apiClient.put(`/api/league/${leagueId}/keeper/tag`, { playerId, type, lock }, withCsrf()),
 };
 
 export const ownerApi = {
